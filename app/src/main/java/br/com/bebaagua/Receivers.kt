@@ -12,7 +12,7 @@ import android.content.pm.PackageManager
 import android.os.Handler
 import android.os.Looper
 
-/** Disparo do alarme: agenda o próximo, vibra e deixa um aviso na lista. */
+/** Disparo do alarme: agenda o próximo, vibra, abre a animação e deixa um aviso na lista. */
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val reminder = Reminder(context)
@@ -21,6 +21,9 @@ class ReminderReceiver : BroadcastReceiver() {
         reminder.scheduleNext() // primeiro, para um erro abaixo não quebrar a corrente
         reminder.vibrate()
         notify(context)
+        // Com o app aberto a tela cheia não dispara, mas abrir direto é permitido.
+        // Em segundo plano o sistema só ignora esta chamada.
+        context.startActivity(alertIntent(context))
 
         // Segura o wakelock do broadcast até o fim do padrão de vibração.
         val pending = goAsync()
@@ -32,9 +35,19 @@ class ReminderReceiver : BroadcastReceiver() {
         if (granted != PackageManager.PERMISSION_GRANTED) return
 
         val manager = context.getSystemService(NotificationManager::class.java)
-        // LOW: a vibração já é nossa, a notificação não deve vibrar de novo.
+        manager.deleteNotificationChannel(OLD_CHANNEL)
+        // HIGH é exigido pela tela cheia. A vibração já é nossa, então o canal fica mudo.
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "Lembretes", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, "Lembretes", NotificationManager.IMPORTANCE_HIGH).apply {
+                enableVibration(false)
+                setSound(null, null)
+            },
+        )
+        val alert = PendingIntent.getActivity(
+            context,
+            1,
+            alertIntent(context),
+            PendingIntent.FLAG_IMMUTABLE,
         )
         val open = PendingIntent.getActivity(
             context,
@@ -46,14 +59,20 @@ class ReminderReceiver : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_drop)
             .setContentTitle("Hora de beber água")
             .setContentIntent(open)
+            .setCategory(Notification.CATEGORY_ALARM)
+            .setFullScreenIntent(alert, true)
             .setAutoCancel(true)
             .setTimeoutAfter(10 * 60_000L)
             .build()
         manager.notify(1, notification)
     }
 
+    private fun alertIntent(context: Context) =
+        Intent(context, AlertActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
     private companion object {
-        const val CHANNEL = "agua"
+        const val OLD_CHANNEL = "agua" // a importância de um canal já criado não pode subir
+        const val CHANNEL = "agua_alerta"
     }
 }
 

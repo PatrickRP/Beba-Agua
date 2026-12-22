@@ -3,6 +3,7 @@ package br.com.bebaagua
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
@@ -82,13 +83,29 @@ class MainActivity : Activity() {
             reminder.stop()
         } else {
             reminder.start()
-            reminder.vibrate() // confirma e mostra como será o lembrete
             val permission = Manifest.permission.POST_NOTIFICATIONS
             if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(arrayOf(permission), 0)
+            } else {
+                preview()
             }
         }
         render()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        preview()
+    }
+
+    /** Confirma o início e mostra como será o lembrete. */
+    private fun preview() {
+        reminder.vibrate()
+        startActivity(Intent(this, AlertActivity::class.java))
     }
 
     private fun render() {

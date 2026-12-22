@@ -2,6 +2,8 @@
 
 Vibra no relógio a cada X minutos (padrão 30, de 10 a 180). App + Tile.
 
+Junto com a vibração, uma animação de água acende a tela por 6 segundos (toque para fechar). Ela depende da permissão de notificações. Se você estiver usando outro app na hora, o sistema pode mostrar só a notificação.
+
 ## Gerar o APK
 
 - **Android Studio**: abra a pasta, espere o sync e rode no relógio.

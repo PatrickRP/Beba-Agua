@@ -83,7 +83,7 @@ class Reminder(context: Context) {
 
     companion object {
         // espera, vibra, pausa, vibra, pausa, vibra (ms)
-        private val PATTERN = longArrayOf(0, 400, 200, 400, 200, 600)
+        val PATTERN = longArrayOf(0, 400, 200, 400, 200, 600)
         const val VIBRATION_MS = 1_800L
     }
 }
