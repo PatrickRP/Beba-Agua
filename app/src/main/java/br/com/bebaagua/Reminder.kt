@@ -28,6 +28,7 @@ class Reminder(context: Context) {
     fun stop() {
         prefs.edit().putBoolean("enabled", false).putLong("nextAt", 0L).apply()
         alarms().cancel(alarmIntent())
+        stopVibration()
         refreshTile()
     }
 
@@ -60,13 +61,17 @@ class Reminder(context: Context) {
         refreshTile()
     }
 
-    fun vibrate() {
-        val vibrator = ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-        val effect = VibrationEffect.createWaveform(PATTERN, -1)
+    fun vibrate(cycles: Int = CYCLES) {
+        val timings = LongArray(PATTERN.size * cycles) { PATTERN[it % PATTERN.size] }
+        val effect = VibrationEffect.createWaveform(timings, -1)
         // Sem um usage como ALARM, o sistema ignora vibração pedida em segundo plano.
         val attrs = VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM)
-        vibrator.vibrate(effect, attrs)
+        vibrator().vibrate(effect, attrs)
     }
+
+    fun stopVibration() = vibrator().cancel()
+
+    private fun vibrator() = ctx.getSystemService(VibratorManager::class.java).defaultVibrator
 
     private fun alarms() = ctx.getSystemService(AlarmManager::class.java)
 
@@ -82,8 +87,10 @@ class Reminder(context: Context) {
     }
 
     companion object {
-        // espera, vibra, pausa, vibra, pausa, vibra (ms)
-        val PATTERN = longArrayOf(0, 400, 200, 400, 200, 600)
-        const val VIBRATION_MS = 1_800L
+        // Um ciclo: pausa, vibra, pausa, vibra, pausa, vibra (ms). A soma é CYCLE_MS.
+        val PATTERN = longArrayOf(700, 400, 200, 400, 200, 600)
+        const val CYCLE_MS = 2_500L
+        private const val CYCLES = 8
+        const val VIBRATION_MS = CYCLE_MS * CYCLES // 20 s
     }
 }

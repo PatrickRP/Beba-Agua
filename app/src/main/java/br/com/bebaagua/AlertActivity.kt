@@ -29,16 +29,13 @@ class AlertActivity : Activity() {
                 setOnClickListener { finish() }
             },
         )
-        handler.postDelayed({ finish() }, DURATION_MS)
+        handler.postDelayed({ finish() }, Reminder.VIBRATION_MS)
     }
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
+        if (isFinishing) Reminder(this).stopVibration() // fechar a tela também cala o relógio
         super.onDestroy()
-    }
-
-    private companion object {
-        const val DURATION_MS = 6_000L
     }
 }
 
@@ -75,7 +72,7 @@ class WaterView(context: Context) : View(context) {
 
         val cx = width / 2f
         val cy = height * 0.36f
-        drawPulses(canvas, cx, cy, t % Reminder.VIBRATION_MS)
+        drawPulses(canvas, cx, cy, t % Reminder.CYCLE_MS)
 
         canvas.drawText("Hora de", cx, height * 0.68f, text)
         canvas.drawText("beber água", cx, height * 0.68f + text.textSize * 1.2f, text)

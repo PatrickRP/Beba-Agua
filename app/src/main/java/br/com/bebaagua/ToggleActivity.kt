@@ -11,7 +11,7 @@ class ToggleActivity : Activity() {
             reminder.stop()
         } else {
             reminder.start()
-            reminder.vibrate()
+            reminder.vibrate(cycles = 1) // só confirma; aqui não há tela para interromper
         }
         finish() // Theme.NoDisplay exige finish() antes do onResume
     }
